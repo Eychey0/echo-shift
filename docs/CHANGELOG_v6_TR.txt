@@ -1,0 +1,34 @@
+ECHO//SHIFT v6 — GÖRSEL DERİNLİK VE ATMOSFER
+
+Taban: v5 (Cephane + Zehirci/Bulwark düzeltmeleri korunmuştur).
+Oyun mantığı (game.js), stil dosyası (style.css) ve fontlar DEĞİŞTİRİLMEDİ.
+
+DEĞİŞEN DOSYALAR
+  depth.js   YENİ  — tüm görsel katman burada (ışık, sis, duvar, leke, efekt)
+  index.html 1 satır: retro.js'ten sonra <script src="depth.js"></script>
+  retro.js   küçük kancalar: shadow() için noShadow bayrağı, sprite() için
+             "extrude" (kalınlık) kancası, window.RETRO ile yardımcıları açma
+
+EKLENENLER
+  - Dinamik aydınlatma: karanlık ortam + oyuncu, mermi, düşman, kristal,
+    boss, ses dalgası ışıkları; ışıma (bloom) katmanı
+  - İki katmanlı akan sis (teal ve mor), havada süzülen kıvılcım/yaprak parçacıkları
+  - Yeniden çizilmiş zemin: kayık plakalar, yükseltilmiş paneller, rünler,
+    havalandırmalar, teal yosun lekeleri, merkez platform halkaları
+  - 3B hissi veren duvarlar: üst yüz + ön yüz, taş bloklar, yan duvar lambaları
+    (titreşen ışık), neon altıgen kalkan panelleri, sivri neon direkler, kuleler
+  - Ön plan: alt duvar ve sütunlar oyuncuyu hafifçe örter
+  - Sprite kalınlığı (voxel yüzeyi) + yerden yükselen yumuşak gölgeler
+  - Düşman ölünce yerde kalıcı boya sıçraması (zamanla solar, yeni oyunda temizlenir)
+  - Mermi izleri; düşman mermileri karanlık çekirdek + parlak halka
+  - Sersemleyen düşmanlarda ve ses dalgasında elektrik arkları
+  - Bulwark çevresinde dönen altıgen kalkan; boss altında rün çemberi
+  - DÜZELTME: Cephane paketleri retro çizimde hiç çizilmiyordu; artık çiziliyor
+
+GERİ ALMA
+  index.html'den depth.js satırını silmek v5 görünümüne döndürür.
+
+DOĞRULAMA
+  JS sözdizimi kontrolü, Chromium'da 1280x720 ve 1920x1080 otomatik oynanış
+  testi (tüm düşman türleri, boss, ECHO, ölüm lekeleri, yeniden boyutlandırma):
+  konsol hatası yok. Gerçek cihazda elle oynanış testi ayrıca gereklidir.

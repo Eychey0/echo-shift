@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+  <title>ECHO//SHIFT: Son Frekans</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="depth.css">
+</head>
+<body>
+  <!-- Oyun Konteyneri -->
+  <div id="game-container">
+    <canvas id="gameCanvas"></canvas>
+
+    <!-- Oyun İçi Baş Üstü Göstergesi (HUD) -->
+    <div id="hud" class="screen-layer hidden">
+      <div class="hud-top">
+        <div class="hud-card health-box">
+          <div class="hud-label">SİNYAL BÜTÜNLÜĞÜ (CAN)</div>
+          <div class="bar-outer">
+            <div id="health-bar-fill" class="bar-fill health-fill"></div>
+          </div>
+          <div class="bar-text"><span id="health-value">100</span> / <span id="max-health-value">100</span></div>
+        </div>
+
+        <div class="hud-card ammo-box">
+          <div class="hud-label">MÜHİMMAT</div>
+          <div class="bar-outer"><div id="ammo-bar-fill" class="bar-fill ammo-fill"></div></div>
+          <div class="bar-text"><span id="ammo-value">60</span> / <span id="ammo-max-value">60</span> <span class="ammo-refill-label">DOLUM <span id="ammo-refill-value">25.0s</span></span></div>
+        </div>
+
+        <div class="hud-card level-box">
+          <div class="hud-label">FREKANS SEVİYESİ & REZONANS</div>
+          <div class="bar-outer xp-bar-outer">
+            <div id="xp-bar-fill" class="bar-fill xp-fill"></div>
+          </div>
+          <div class="level-info-row">
+            <span class="level-badge">LVL <span id="level-value">1</span></span>
+            <span class="bar-text"><span id="xp-value">0</span> / <span id="xp-max-value">50</span> XP</span>
+          </div>
+        </div>
+
+        <div class="hud-card wave-box">
+          <div class="hud-label">SEKTÖR DALGASI</div>
+          <div id="wave-value" class="hud-big-text magenta-text">DALGA 1</div>
+          <div id="wave-subtext" class="bar-text">Kalan Anomali: <span id="wave-enemies-left">10</span></div>
+        </div>
+
+        <div class="hud-card timer-box">
+          <div class="hud-label">FREKANS SÜRESİ</div>
+          <div id="timer-value" class="hud-big-text">00:00</div>
+        </div>
+
+        <div class="hud-card score-box">
+          <div class="hud-label">TOPLANAN ENERJİ (SKOR)</div>
+          <div id="score-value" class="hud-big-text cyan-text">0</div>
+        </div>
+      </div>
+
+      <!-- Boss Can Barı (3. Dalga Sonu) -->
+      <div id="boss-hud" class="boss-bar-container hidden">
+        <div class="boss-header">
+          <span class="boss-warning-tag">DİKKAT // BÖLGE TEHDİDİ</span>
+          <span class="boss-name">NEXUS REZONANS ÇEKİRDEĞİ</span>
+        </div>
+        <div class="bar-outer boss-bar-outer">
+          <div id="boss-health-fill" class="bar-fill boss-fill"></div>
+        </div>
+        <div class="boss-health-text"><span id="boss-health-val">800</span> / <span id="boss-health-max">800</span></div>
+      </div>
+
+      <!-- Dalga Anons Bildirimi -->
+      <div id="wave-banner" class="wave-announcement hidden">
+        <div id="wave-banner-title" class="banner-title">DALGA 1</div>
+        <div id="wave-banner-sub" class="banner-sub">ANOMALİLER YAKLAŞIYOR</div>
+      </div>
+
+      <!-- Yetenek Bekleme Göstergeleri -->
+      <div class="hud-bottom">
+        <div class="ability-card" id="ability-echo">
+          <div class="key-badge">SPACE</div>
+          <div class="ability-info">
+            <div class="ability-name">SES DALGASI (ECHO)</div>
+            <div class="ability-bar-outer">
+              <div id="echo-cooldown-fill" class="ability-bar-fill"></div>
+            </div>
+          </div>
+          <div id="echo-status" class="status-ready">HAZIR</div>
+        </div>
+
+        <div class="ability-card" id="ability-shift">
+          <div class="key-badge">SHIFT</div>
+          <div class="ability-info">
+            <div class="ability-name">FAZ ATILMASI (SHIFT)</div>
+            <div class="ability-bar-outer">
+              <div id="shift-cooldown-fill" class="ability-bar-fill"></div>
+            </div>
+          </div>
+          <div id="shift-status" class="status-ready">HAZIR</div>
+        </div>
+
+        <div class="hud-controls-hint">
+          [ESC] Duraklat &bull; [WASD] Hareket &bull; [SOL TIK] Tekli Rezonans Atışı · Maks. 12 CPS
+        </div>
+      </div>
+    </div>
+
+    <!-- Ana Menü Ekranı -->
+    <div id="main-menu" class="screen-layer overlay-screen">
+      <div class="menu-content">
+        <div class="title-container">
+          <div class="title-sub">ARENA SURVIVAL // SECTOR ZERO</div>
+          <h1 class="glitch-title" data-text="ECHO//SHIFT">ECHO<span class="title-accent">//</span>SHIFT</h1>
+          <div class="title-badge">SON FREKANS</div>
+        </div>
+        
+        <p class="menu-tagline">
+          Karanlığın içindeki anomaliler yaklaşıyor. Ses dalgalarınla onları açığa çıkar, 
+          faz atılmasıyla parçala ve son frekansı hayatta tut.
+        </p>
+
+        <div class="menu-stats-bar">
+          <div class="menu-stat-item">
+            <span class="menu-stat-lbl">REKOR SKOR</span>
+            <span id="menu-best-score" class="menu-stat-val cyan-text">0</span>
+          </div>
+          <div class="menu-stat-item">
+            <span class="menu-stat-lbl">EN UZUN SÜRE</span>
+            <span id="menu-best-time" class="menu-stat-val">00:00</span>
+          </div>
+          <div class="menu-stat-item">
+            <span class="menu-stat-lbl">EN YÜKSEK DALGA</span>
+            <span id="menu-best-wave" class="menu-stat-val magenta-text">DALGA 1</span>
+          </div>
+        </div>
+
+        <div class="menu-buttons">
+          <button id="btn-start" class="neon-btn primary-btn">
+            <span class="btn-glow"></span>
+            <span class="btn-text">BAĞLANTIYI BAŞLAT</span>
+          </button>
+          <button id="btn-how-to" class="neon-btn secondary-btn">
+            <span class="btn-text">NASIL OYNANIR</span>
+          </button>
+          <button id="btn-settings" class="neon-btn utility-btn">
+            <span class="btn-text">AYARLAR & İSTATİSTİKLER</span>
+          </button>
+          <button id="btn-audio-toggle" class="neon-btn utility-btn">
+            <span class="btn-text" id="audio-toggle-text">SES: AÇIK</span>
+          </button>
+          <button id="btn-lang" class="neon-btn utility-btn">
+            <span class="btn-text" id="lang-toggle-text">DİL: TÜRKÇE</span>
+          </button>
+        </div>
+
+        <div class="menu-footer">
+          <span>VANILLA WEB GL/CANVAS ARCHITECTURE &bull; %100 ÇEVRİMDIŞI</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Nasıl Oynanır Modalı -->
+    <div id="how-to-modal" class="screen-layer overlay-screen hidden">
+      <div class="modal-card">
+        <div class="modal-header">
+          <h2>PROTOKOL VE KONTROLLER</h2>
+          <button id="btn-close-how-to" class="close-x">&times;</button>
+        </div>
+        <div class="modal-body">
+          <div class="guide-grid">
+            <div class="guide-item">
+              <div class="guide-key">W A S D</div>
+              <div class="guide-desc">
+                <strong>Akıcı Hareket</strong>
+                <p>Arenada manevra yap. Sektör sınırlarından dışarı çıkamazsın.</p>
+              </div>
+            </div>
+
+            <div class="guide-item">
+              <div class="guide-key">SPACE</div>
+              <div class="guide-desc">
+                <strong>Ses Dalgası (ECHO)</strong>
+                <p>Karanlıkta gizlenen düşmanları anında görünür yapar, 2 saniye dondurur ve hasar verir.</p>
+              </div>
+            </div>
+
+            <div class="guide-item">
+              <div class="guide-key">SHIFT</div>
+              <div class="guide-desc">
+                <strong>Faz Atılması (SHIFT)</strong>
+                <p>Kısa mesafeli ışık hızı atılması. Atılma anında hasar almazsın ve düşmanları biçersin.</p>
+              </div>
+            </div>
+
+            <div class="guide-item">
+              <div class="guide-key">SOL TIK</div>
+              <div class="guide-desc">
+                <strong>Rezonans Mermisi</strong>
+                <p>İmleç yönüne doğrudan plazma frekansı fırlatarak uzaktaki hedefleri vur.</p>
+              </div>
+            </div>
+
+            <div class="guide-item">
+              <div class="guide-key">ESC</div>
+              <div class="guide-desc">
+                <strong>Frekansı Dondur (Duraklat)</strong>
+                <p>Zamanı ve tüm anomalileri durdurur.</p>
+              </div>
+            </div>
+
+            <div class="guide-item highlight-item">
+              <div class="guide-key gem-icon">&diams;</div>
+              <div class="guide-desc">
+                <strong>Enerji Kristalleri</strong>
+                <p>Yok edilen anomaliler enerji bırakır. Yaklaşarak topla; skorunu artırır, canını yeniler ve seviye atlatır!</p>
+              </div>
+            </div>
+
+            <div class="guide-item">
+              <div class="guide-key" style="color: #ff0077;">&diams; AVCI</div>
+              <div class="guide-desc">
+                <strong>Takipçi Anomali</strong>
+                <p>Kararlı bir şekilde oyuncuyu kovalar. Temas hasarı yüksektir.</p>
+              </div>
+            </div>
+
+            <div class="guide-item">
+              <div class="guide-key" style="color: #ffaa00;">&blacktriangle; SIÇRAYICI</div>
+              <div class="guide-desc">
+                <strong>Ani Hücum Eden Anomali</strong>
+                <p>Yaklaştığında etrafında turuncu bir şarj halkası belirir, ardından yüksek hızla hücum eder!</p>
+              </div>
+            </div>
+
+            <div class="guide-item">
+              <div class="guide-key" style="color: #a82eff;">&#x2B22; GÖZCÜ</div>
+              <div class="guide-desc">
+                <strong>Menzilli Anomali</strong>
+                <p>Mesafesini korur ve mor lazer nişan çizgisiyle hedeflenip uzaktan plazma mermisi sıkar.</p>
+              </div>
+            </div>
+
+            <div class="guide-item highlight-item">
+              <div class="guide-key" style="color: #ff2252;">&#x2620; BOSS</div>
+              <div class="guide-desc">
+                <strong>Nexus Rezonans Çekirdeği (Dalga 3 Sonu)</strong>
+                <p>Dairesel Nova patlamaları ve doğrusal ezici hücumlar yapar. Kırmızı görsel işaretleri izleyip Faz Atılması ile kaç veya içinden geçerek vur!</p>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button id="btn-back-how-to" class="neon-btn primary-btn">
+            <span class="btn-text">ANLADIM</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Ayarlar ve İstatistikler Modalı -->
+    <div id="settings-modal" class="screen-layer overlay-screen hidden">
+      <div class="modal-card settings-card">
+        <div class="modal-header">
+          <h2>AYARLAR VE İSTATİSTİKLER</h2>
+          <button id="btn-close-settings" class="close-x">&times;</button>
+        </div>
+        <div class="modal-body">
+          <!-- Ses Ayarları -->
+          <div class="settings-section">
+            <div class="settings-title">SES VE AKUSTİK PROTOKOLLERİ</div>
+            <div class="setting-row">
+              <span class="setting-label">SES MOTORU</span>
+              <button id="btn-settings-audio-toggle" class="neon-btn mini-btn">SES: AÇIK</button>
+            </div>
+            <div class="setting-row">
+              <span class="setting-label">ANA SES SEVİYESİ</span>
+              <div class="volume-slider-box">
+                <input type="range" id="volume-slider" min="0" max="100" value="70" class="neon-slider">
+                <span id="volume-val-text" class="volume-value-badge">70%</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Kariyer İstatistikleri -->
+          <div class="settings-section">
+            <div class="settings-title">SİNYAL KARİYER İSTATİSTİKLERİ</div>
+            <div class="career-stats-grid">
+              <div class="career-stat-card">
+                <div class="career-num cyan-text" id="stat-high-score">0</div>
+                <div class="career-lbl">EN YÜKSEK SKOR</div>
+              </div>
+              <div class="career-stat-card">
+                <div class="career-num" id="stat-best-time">00:00</div>
+                <div class="career-lbl">EN UZUN SÜRE</div>
+              </div>
+              <div class="career-stat-card">
+                <div class="career-num magenta-text" id="stat-high-wave">DALGA 1</div>
+                <div class="career-lbl">EN YÜKSEK DALGA</div>
+              </div>
+              <div class="career-stat-card">
+                <div class="career-num yellow-text" id="stat-total-kills">0</div>
+                <div class="career-lbl">TOPLAM YOK EDİLEN</div>
+              </div>
+              <div class="career-stat-card">
+                <div class="career-num" id="stat-games-played">0</div>
+                <div class="career-lbl">TOPLAM SEANS</div>
+              </div>
+            </div>
+            <div style="text-align: right; margin-top: 12px;">
+              <button id="btn-reset-stats" class="danger-btn">İSTATİSTİKLERİ SIFIRLA</button>
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button id="btn-back-settings" class="neon-btn primary-btn">
+            <span class="btn-text">KAYDET VE DÖN</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Duraklatma Ekranı (ESC) -->
+    <div id="pause-screen" class="screen-layer overlay-screen hidden">
+      <div class="modal-card">
+        <h2 class="cyan-text neon-heading">FREKANS ASKIYA ALINDI</h2>
+        <p class="pause-subtitle">Tüm zamansal akış durduruldu.</p>
+        
+        <div class="pause-audio-controls">
+          <div class="setting-row">
+            <span class="setting-label">SES SEVİYESİ</span>
+            <div class="volume-slider-box">
+              <input type="range" id="pause-volume-slider" min="0" max="100" value="70" class="neon-slider">
+              <span id="pause-volume-val" class="volume-value-badge">70%</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="menu-buttons">
+          <button id="btn-resume" class="neon-btn primary-btn">
+            <span class="btn-text">DEVAM ET (ESC)</span>
+          </button>
+          <button id="btn-restart-pause" class="neon-btn secondary-btn">
+            <span class="btn-text">YENİDEN BAŞLAT [R]</span>
+          </button>
+          <button id="btn-menu-pause" class="neon-btn utility-btn">
+            <span class="btn-text">ANA MENÜ [M]</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Seviye Atlama Ekranı (Level Up) -->
+    <div id="levelup-screen" class="screen-layer overlay-screen hidden">
+      <div class="modal-card levelup-card">
+        <div class="levelup-header">
+          <div class="signal-boost-banner">FREKANS GÜÇLENDİRİCİ AKTİF</div>
+          <h2 class="cyan-text neon-heading">YENİ FREKANS REZONANSI</h2>
+          <p class="levelup-subtitle">Bir protokol seçerek frekans sinyalini güçlendir. [1, 2, 3 tuşları kullanılabilir]</p>
+        </div>
+        <div id="upgrade-cards-container" class="upgrade-cards-grid">
+          <!-- 3 Rastgele kart JS tarafından oluşturulur -->
+        </div>
+      </div>
+    </div>
+
+    <div id="dimension-screen" class="screen-layer overlay-screen hidden"><div class="modal-card dimension-card"><div class="signal-boost-banner">BOYUT KAPISI AÇILDI</div><h2 id="dimension-title" class="cyan-text neon-heading">YENİ BOYUT SEÇ</h2><p id="dimension-subtitle" class="levelup-subtitle">Bir sonraki bölgeni belirle.</p><div id="dimension-grid" class="dimension-grid"></div><div class="dimension-footnote">Her geçitte seçeneklerin sırası değişir · Ziyaret edilen boyutlar tekrar sunulmaz</div></div></div>
+
+    <div id="victory-screen" class="screen-layer overlay-screen hidden"><div class="modal-card dimension-card victory-card"><div class="signal-boost-banner">TÜM BOYUTLAR EŞLEŞTİRİLDİ</div><h2 class="cyan-text neon-heading">REZONANS AĞI TAMAMLANDI</h2><p class="levelup-subtitle">Dört boyutun boss’u yenildi. Yeni bir koşu başlatarak boyutları tekrar keşfedebilirsin.</p><div class="menu-buttons"><button class="neon-btn primary-btn" onclick="game.startGame()"><span class="btn-text">YENİ KOŞU BAŞLAT</span></button></div></div></div>
+
+<!-- Ölüm Ekranı (Game Over) -->
+    <div id="game-over-screen" class="screen-layer overlay-screen hidden">
+      <div class="modal-card game-over-card">
+        <div class="signal-lost-banner">SİNYAL KAYBEDİLDİ</div>
+        <h2 class="magenta-text neon-heading">SON FREKANS SÖNDÜ</h2>
+        
+        <div class="stats-summary">
+          <div id="new-record-banner" class="new-record-tag hidden">★ YENİ REKOR! ★</div>
+          <div class="stat-row">
+            <span class="stat-name">HAYATTA KALMA SÜRESİ</span>
+            <span id="final-time" class="stat-num">00:00</span>
+          </div>
+          <div class="stat-row">
+            <span class="stat-name">TOPLANAN ENERJİ</span>
+            <span id="final-score" class="stat-num cyan-text">0</span>
+          </div>
+          <div class="stat-row">
+            <span class="stat-name">ULAŞILAN DALGA</span>
+            <span id="final-wave" class="stat-num magenta-text">DALGA 1</span>
+          </div>
+          <div class="stat-row">
+            <span class="stat-name">ULAŞILAN SEVİYE</span>
+            <span id="final-level" class="stat-num yellow-text">LVL 1</span>
+          </div>
+          <div class="stat-row">
+            <span class="stat-name">YOK EDİLEN ANOMALİLER</span>
+            <span id="final-kills" class="stat-num">0</span>
+          </div>
+          <div class="stat-row stat-divider">
+            <span class="stat-name">KİŞİSEL EN YÜKSEK REKOR</span>
+            <span id="final-best-score" class="stat-num cyan-text">0</span>
+          </div>
+        </div>
+
+        <div class="menu-buttons">
+          <button id="btn-restart" class="neon-btn primary-btn">
+            <span class="btn-glow"></span>
+            <span class="btn-text">SİNYALİ YENİDEN KUR [R / ENTER]</span>
+          </button>
+          <button id="btn-menu-death" class="neon-btn secondary-btn">
+            <span class="btn-text">ANA MENÜ [M]</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="i18n.js"></script>
+  <script src="game.js"></script>
+  <script src="retro.js"></script>
+  <script src="depth.js"></script>
+</body>
+</html>

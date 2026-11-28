@@ -1,0 +1,243 @@
+/* ==========================================================================
+   ECHO//SHIFT v7 — DERİNLİK ARAYÜZÜ (depth.css)
+   style.css'ten SONRA yüklenir. Silmek v6 arayüzüne döndürür.
+   • Nasıl Oynanır / Ayarlar / Seviye atlama: sığmayan içerik KAYDIRILABİLİR
+   • HUD: hafif perspektifli cam paneller, köşe parantezleri, parlak barlar
+   • Menü: 3B kabartmalı başlık, arka planda canlı arena görünür
+   ========================================================================== */
+
+:root {
+  --glass-top: rgba(52, 34, 112, 0.86);
+  --glass-bot: rgba(12, 7, 32, 0.92);
+  --edge: rgba(130, 112, 240, 0.40);
+  --bracket: #3df5ff;
+}
+
+/* CRT tarama çizgilerini kaldır; yerine yumuşak köşe kararması */
+#game-container::after {
+  background: radial-gradient(ellipse at center, transparent 68%, rgba(2, 3, 14, 0.38) 100%) !important;
+}
+canvas#gameCanvas { image-rendering: auto; }
+
+/* --------------------------------------------------------------------------
+   1) KAYDIRMA DÜZELTMESİ — modal kartlar ekrana sığmazsa içeride kayar
+   -------------------------------------------------------------------------- */
+.overlay-screen {
+  padding: 16px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+}
+.modal-card {
+  max-height: calc(100vh - 32px);
+  max-height: calc(100dvh - 32px);
+  min-height: 0;
+  overflow: hidden;                  /* kaydırma iç gövdede */
+}
+.modal-header, .modal-footer { flex: 0 0 auto; }
+.modal-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  padding-right: 8px;
+  scrollbar-width: thin;
+  scrollbar-color: #5a4cc0 #120a2a;
+}
+.modal-body::-webkit-scrollbar { width: 10px; }
+.modal-body::-webkit-scrollbar-track { background: #120a2a; box-shadow: inset 0 0 0 2px #0b0817; }
+.modal-body::-webkit-scrollbar-thumb { background: linear-gradient(90deg, #7a6cf0, #4a3d9a); border: 2px solid #0b0817; }
+.modal-body::-webkit-scrollbar-thumb:hover { background: #3df5ff; }
+.modal-footer { padding-top: 14px; }
+
+/* Başlığı olmayan kartlar (duraklat, seviye atla, ölüm) taşarsa kendi içinde kayar */
+#pause-screen .modal-card, #levelup-screen .modal-card, #game-over-screen .modal-card {
+  overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: #5a4cc0 #120a2a;
+}
+.upgrade-cards-grid { max-height: none; }
+@media (max-width: 768px) {
+  .modal-card { max-height: calc(100dvh - 20px); }
+  .overlay-screen { padding: 10px; }
+  .upgrade-cards-grid { overflow: visible; max-height: none; }
+}
+
+/* --------------------------------------------------------------------------
+   2) HUD — cam paneller + köşe parantezleri + hafif perspektif
+   -------------------------------------------------------------------------- */
+.hud-card, .ability-card, .boss-bar-container {
+  clip-path: none !important;
+  border: 1px solid var(--edge) !important;
+  background:
+    linear-gradient(var(--bracket), var(--bracket)) top left / 14px 2px no-repeat,
+    linear-gradient(var(--bracket), var(--bracket)) top left / 2px 14px no-repeat,
+    linear-gradient(var(--bracket), var(--bracket)) top right / 14px 2px no-repeat,
+    linear-gradient(var(--bracket), var(--bracket)) top right / 2px 14px no-repeat,
+    linear-gradient(var(--bracket), var(--bracket)) bottom left / 14px 2px no-repeat,
+    linear-gradient(var(--bracket), var(--bracket)) bottom left / 2px 14px no-repeat,
+    linear-gradient(var(--bracket), var(--bracket)) bottom right / 14px 2px no-repeat,
+    linear-gradient(var(--bracket), var(--bracket)) bottom right / 2px 14px no-repeat,
+    linear-gradient(180deg, var(--glass-top), var(--glass-bot)) !important;
+  box-shadow:
+    0 10px 22px rgba(0, 0, 0, 0.55),
+    0 0 18px rgba(80, 60, 200, 0.25),
+    inset 0 1px 0 rgba(255, 255, 255, 0.16),
+    inset 0 -14px 20px rgba(0, 0, 0, 0.35) !important;
+  backdrop-filter: blur(5px); -webkit-backdrop-filter: blur(5px);
+}
+.hud-top .hud-card { transform: perspective(700px) rotateX(9deg); transform-origin: 50% 0; }
+.hud-bottom .ability-card { transform: perspective(700px) rotateX(-9deg); transform-origin: 50% 100%; }
+.health-box { --bracket: #3df5ff; }
+.ammo-box   { --bracket: #ffe14d; }
+.level-box  { --bracket: #b46bff; }
+.wave-box   { --bracket: #ff2d95; }
+.score-box  { --bracket: #3df5ff; }
+.boss-bar-container { --bracket: #ff2d95; border-color: rgba(255, 45, 149, 0.55) !important;
+  box-shadow: 0 10px 26px rgba(0,0,0,0.6), 0 0 30px rgba(255, 45, 149, 0.35), inset 0 -14px 20px rgba(0,0,0,0.35) !important; }
+
+/* Parlak, bölmeli barlar */
+.bar-outer {
+  position: relative;
+  background: #07041a !important;
+  border: 1px solid rgba(255, 255, 255, 0.14) !important;
+  box-shadow: inset 0 3px 5px rgba(0, 0, 0, 0.8), 0 1px 0 rgba(255, 255, 255, 0.06) !important;
+  height: 14px;
+}
+.bar-outer::after {                    /* bölme çizgileri + üst parlaklık */
+  content: ''; position: absolute; inset: 0; pointer-events: none;
+  background:
+    linear-gradient(180deg, rgba(255,255,255,0.34) 0, rgba(255,255,255,0) 46%, rgba(0,0,0,0.28) 100%),
+    repeating-linear-gradient(90deg, transparent 0, transparent 13px, rgba(0,0,0,0.55) 13px, rgba(0,0,0,0.55) 15px);
+}
+.health-fill { background: linear-gradient(90deg, #ff3355 0%, #b46bff 55%, #3df5ff 100%) !important; box-shadow: 0 0 14px rgba(61, 245, 255, 0.55) !important; }
+.xp-fill     { background: linear-gradient(90deg, #6b2fd6 0%, #b46bff 60%, #3df5ff 100%) !important; box-shadow: 0 0 14px rgba(180, 107, 255, 0.55) !important; }
+.ammo-fill   { box-shadow: 0 0 12px rgba(255, 225, 77, 0.5) !important; }
+.boss-fill   { background: linear-gradient(90deg, #ff2d95, #ff3355 55%, #b46bff) !important; box-shadow: 0 0 18px rgba(255, 45, 149, 0.7) !important; }
+.ability-bar-fill { box-shadow: 0 0 10px rgba(61, 245, 255, 0.7) !important; }
+
+.key-badge, .guide-key {
+  background: linear-gradient(180deg, #3b2c8e, #1a1050) !important;
+  border: 2px solid var(--cyan-primary) !important;
+  box-shadow: 0 3px 0 #0b0817, 0 0 10px rgba(61, 245, 255, 0.35), inset 0 1px 0 rgba(255,255,255,0.25) !important;
+}
+.hud-big-text, .banner-title { text-shadow: 0 2px 0 #0b0817, 0 0 14px rgba(120, 100, 255, 0.6); }
+
+/* --------------------------------------------------------------------------
+   3) MENÜ — canlı arena arkada, 3B kabartmalı başlık
+   -------------------------------------------------------------------------- */
+#main-menu.overlay-screen {
+  background: radial-gradient(ellipse at 50% 45%, rgba(6, 3, 22, 0.25) 0%, rgba(4, 2, 16, 0.78) 62%, rgba(2, 1, 10, 0.94) 100%) !important;
+}
+.menu-content { position: relative; margin: auto; }
+.title-container { perspective: 800px; }
+.glitch-title {
+  display: inline-block;
+  transform: rotateX(20deg);
+  transform-origin: 50% 100%;
+  color: #fff;
+  text-shadow:
+    1px 1px 0 #ff8fd0, 2px 2px 0 #ff5ab8, 3px 3px 0 #e0268c, 4px 4px 0 #b3166e,
+    5px 5px 0 #8a1259, 6px 6px 0 #5e0d40, 7px 7px 0 #3a0828, 8px 8px 0 #1b0414,
+    0 18px 28px rgba(255, 45, 149, 0.45), 0 0 44px rgba(61, 245, 255, 0.35);
+}
+.glitch-title::before, .glitch-title::after { display: none !important; }   /* kayma efekti kabartmayı bozmasın */
+.title-accent { color: #3df5ff; }
+.title-badge {
+  background: linear-gradient(180deg, #ff5ab8, #c41f78) !important;
+  box-shadow: 0 4px 0 #5e0d40, 0 0 18px rgba(255, 45, 149, 0.5) !important;
+}
+.menu-stats-bar {
+  clip-path: none !important;
+  background: linear-gradient(180deg, rgba(52, 34, 112, 0.7), rgba(12, 7, 32, 0.85)) !important;
+  border: 1px solid var(--edge) !important;
+  box-shadow: 0 10px 22px rgba(0,0,0,0.55), inset 0 1px 0 rgba(255,255,255,0.14) !important;
+}
+
+/* --------------------------------------------------------------------------
+   4) DÜĞMELER — kabartmalı 3B plakalar
+   -------------------------------------------------------------------------- */
+.neon-btn {
+  clip-path: none !important;
+  border-width: 2px !important;
+  background-image: linear-gradient(180deg, rgba(255,255,255,0.22) 0, rgba(255,255,255,0) 48%, rgba(0,0,0,0.25) 100%);
+  box-shadow: 0 5px 0 #0b0817, 0 10px 18px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255,255,255,0.28) !important;
+  transition: transform 0.08s ease, box-shadow 0.08s ease, filter 0.12s ease !important;
+}
+.neon-btn:hover  { transform: translateY(-2px) !important; filter: brightness(1.18);
+  box-shadow: 0 7px 0 #0b0817, 0 14px 24px rgba(0,0,0,0.55), 0 0 22px rgba(61, 245, 255, 0.35), inset 0 1px 0 rgba(255,255,255,0.3) !important; }
+.neon-btn:active { transform: translateY(3px) !important;
+  box-shadow: 0 2px 0 #0b0817, 0 4px 8px rgba(0,0,0,0.5), inset 0 1px 0 rgba(255,255,255,0.2) !important; }
+.primary-btn { background-color: #e0268c; }
+.danger-btn { clip-path: none !important; box-shadow: 0 3px 0 #0b0817 !important; }
+
+/* --------------------------------------------------------------------------
+   5) MODAL KARTLAR — cam panel + köşe parantezleri
+   -------------------------------------------------------------------------- */
+.modal-card, .guide-item, .settings-section, .career-stat-card, .stats-summary, .pause-audio-controls, .upgrade-card {
+  clip-path: none !important;
+}
+.modal-card {
+  --bracket: #3df5ff;
+  background:
+    linear-gradient(var(--bracket), var(--bracket)) top left / 22px 3px no-repeat,
+    linear-gradient(var(--bracket), var(--bracket)) top left / 3px 22px no-repeat,
+    linear-gradient(var(--bracket), var(--bracket)) top right / 22px 3px no-repeat,
+    linear-gradient(var(--bracket), var(--bracket)) top right / 3px 22px no-repeat,
+    linear-gradient(var(--bracket), var(--bracket)) bottom left / 22px 3px no-repeat,
+    linear-gradient(var(--bracket), var(--bracket)) bottom left / 3px 22px no-repeat,
+    linear-gradient(var(--bracket), var(--bracket)) bottom right / 22px 3px no-repeat,
+    linear-gradient(var(--bracket), var(--bracket)) bottom right / 3px 22px no-repeat,
+    linear-gradient(180deg, rgba(34, 22, 78, 0.97), rgba(10, 6, 26, 0.98)) !important;
+  border: 1px solid var(--edge) !important;
+  box-shadow: 0 24px 60px rgba(0,0,0,0.7), 0 0 40px rgba(80, 60, 220, 0.28), inset 0 1px 0 rgba(255,255,255,0.14) !important;
+}
+.game-over-card { --bracket: #ff3355; }
+.guide-item, .career-stat-card, .upgrade-card {
+  background: linear-gradient(180deg, rgba(70, 50, 150, 0.30), rgba(14, 8, 36, 0.55)) !important;
+  border: 1px solid rgba(130, 112, 240, 0.30) !important;
+  box-shadow: 0 4px 0 rgba(0,0,0,0.4), inset 0 1px 0 rgba(255,255,255,0.1) !important;
+}
+.upgrade-card:hover { transform: translateY(-4px); box-shadow: 0 10px 0 rgba(0,0,0,0.4), 0 0 24px rgba(61,245,255,0.3), inset 0 1px 0 rgba(255,255,255,0.14) !important; }
+
+/* Görselli boyut seçimi */
+.dimension-card{width:min(1080px,96vw);max-height:94vh;overflow:auto;text-align:center;padding:clamp(18px,3vw,34px);background:linear-gradient(160deg,rgba(12,13,37,.98),rgba(4,7,22,.98))!important;border:1px solid rgba(76,229,255,.7)!important;box-shadow:0 0 45px rgba(0,204,255,.20),0 26px 80px #000!important}
+.dimension-card .signal-boost-banner{display:inline-block;margin-bottom:8px}
+.dimension-card .neon-heading{margin:.35em 0 .2em}
+.dimension-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin:22px auto 10px;max-width:980px}
+.dimension-choice{--dimension-accent:#28dfff;position:relative;overflow:hidden;padding:0;display:flex;flex-direction:column;text-align:left;color:#f3f7ff;background:#0a0e22;border:1px solid color-mix(in srgb,var(--dimension-accent) 65%,transparent);border-radius:8px;cursor:pointer;font:inherit;box-shadow:0 8px 24px #0008,0 0 18px color-mix(in srgb,var(--dimension-accent) 18%,transparent);transition:transform .2s,border-color .2s,box-shadow .2s}
+.dimension-choice:hover,.dimension-choice:focus-visible{transform:translateY(-4px);outline:none;border-color:var(--dimension-accent);box-shadow:0 14px 32px #000b,0 0 30px color-mix(in srgb,var(--dimension-accent) 38%,transparent)}
+.dimension-card-image{height:clamp(145px,20vh,220px);display:block;position:relative;overflow:hidden;background:#050817}
+.dimension-card-image:after{content:"";position:absolute;inset:30% 0 0;background:linear-gradient(180deg,transparent,rgba(5,8,22,.92))}
+.dimension-card-image img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .45s;image-rendering:auto}
+.dimension-choice:hover .dimension-card-image img{transform:scale(1.045)}
+.dimension-card-image i,.dimension-card-image em{position:absolute;z-index:1;top:12px;font-style:normal;font-family:var(--font-pixel);font-size:9px;letter-spacing:.04em;text-shadow:0 2px 8px #000}
+.dimension-card-image i{left:14px;color:#fff;background:#050817bb;border:1px solid var(--dimension-accent);padding:7px 9px}
+.dimension-card-image em{right:13px;color:var(--dimension-accent);background:#050817bb;border:1px solid currentColor;padding:7px 9px}
+.dimension-image-shine{position:absolute;z-index:1;inset:0;background:linear-gradient(110deg,transparent 15%,#ffffff20 40%,transparent 60%);transform:translateX(-100%);transition:transform .6s}
+.dimension-choice:hover .dimension-image-shine{transform:translateX(100%)}
+.dimension-card-copy{padding:15px 17px 16px;display:grid;grid-template-columns:1fr auto;gap:8px 14px;align-items:center}
+.dimension-card-copy strong{grid-column:1/-1;color:var(--dimension-accent);font-family:var(--font-pixel);font-size:clamp(9px,1vw,12px);line-height:1.7;text-shadow:0 0 14px color-mix(in srgb,var(--dimension-accent) 38%,transparent)}
+.dimension-card-copy small{color:#d3d9ef;font-size:15px;line-height:1.35}
+.dimension-card-copy b{color:#fff;border:1px solid var(--dimension-accent);padding:9px 11px;font-family:var(--font-pixel);font-size:8px;white-space:nowrap;box-shadow:inset 0 0 14px color-mix(in srgb,var(--dimension-accent) 16%,transparent)}
+.dimension-card-copy b span{color:var(--dimension-accent);font-size:13px;margin-left:4px}
+.dimension-footnote{color:#909bbd;font-size:13px;letter-spacing:.04em;margin-top:14px}
+.victory-card{max-width:760px}
+body[data-dimension="ocean"] #gameCanvas{filter:hue-rotate(155deg) saturate(1.38) brightness(1.08)}
+body[data-dimension="virus"] #gameCanvas{filter:hue-rotate(70deg) saturate(1.55) brightness(.94)}
+body[data-dimension="time"] #gameCanvas{filter:hue-rotate(300deg) saturate(1.52) brightness(.96)}
+body[data-dimension="ash"] #gameCanvas{filter:sepia(.55) saturate(1.6) hue-rotate(330deg) contrast(1.08)}
+@media(max-width:720px){.dimension-grid{grid-template-columns:1fr;gap:11px}.dimension-card-image{height:150px}.dimension-card-copy{padding:12px}.dimension-card-copy small{font-size:13px}.dimension-card-copy b{font-size:7px;padding:8px}.dimension-card{padding:15px}}
+
+/* Boyut kartı illüstrasyonu: görsel dosyası yerine tamamen CSS ile çizilir */
+.dimension-art{position:absolute;inset:0;display:block;
+  background:
+    radial-gradient(circle at 50% 38%,color-mix(in srgb,var(--dimension-accent) 55%,transparent) 0,transparent 38%),
+    repeating-linear-gradient(0deg,color-mix(in srgb,var(--dimension-accent) 14%,transparent) 0 2px,transparent 2px 14px),
+    repeating-linear-gradient(90deg,color-mix(in srgb,var(--dimension-accent) 14%,transparent) 0 2px,transparent 2px 14px),
+    linear-gradient(160deg,#0a0e22,#050817);
+  transition:transform .45s}
+.dimension-choice:hover .dimension-art{transform:scale(1.045)}
+
+/* Dil desteği: uzun İngilizce metinler için kart içi yerleşim */
+.dimension-card-copy small{grid-column:1/-1}
+.dimension-card-copy b{grid-column:1/-1;justify-self:start;max-width:100%;white-space:normal}

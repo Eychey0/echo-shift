@@ -1,0 +1,69 @@
+ECHO//SHIFT v7 — 3B DERİNLİK, SİPERLER, YENİ ARAYÜZ
+
+DEĞİŞEN / YENİ DOSYALAR
+  depth.js   YENİDEN YAZILDI — yüksek çözünürlüklü arena + ışık + siper + çarpışma
+  depth.css  YENİ — HUD, menü, düğmeler, modallar, KAYDIRMA düzeltmesi
+  index.html 1 satır: style.css'ten sonra <link rel="stylesheet" href="depth.css">
+  game.js, retro.js, style.css, fontlar: DEĞİŞTİRİLMEDİ (depth_1.js kopya olduğu için gerekmez)
+
+DÜZELTME
+  Nasıl Oynanır (ve diğer modallar) ekrana sığmayınca taşıyordu. Artık kart ekrana
+  sığar, başlık ve "ANLADIM" düğmesi sabit kalır, orta bölüm kaydırılır
+  (fare tekerleği, dokunmatik, kaydırma çubuğu).
+
+GÖRSEL
+  - Arena artık bir "çukur": dört duvarın iç yüzü tek noktalı perspektifle görünür
+  - Üst duvarda neon altıgen kalkanlar + sivri direkler, yan duvarlarda cyan rünler,
+    zemin kenarlarında lamba direkleri; yosun/sarmaşık lekeleri
+  - Zemin tam çözünürlükte: kayık plakalar, yükseltilmiş paneller, rünler, havalandırma,
+    pikselli teal yosun, merkez platform halkaları
+  - Yumuşak ışık haritası + bloom, iki katmanlı sis, kor parçacıkları
+  - Varlıklar piksel/voxel kalır (referans 1 gibi), ortam pürüzsüzdür; yumuşak zemin gölgeleri
+  - Düşman öldüğünde zeminde kalıcı boya sıçraması (yavaşça solar)
+
+SİPER SİSTEMİ (YENİ)
+  - 4 adet 3B taş sütun. Oyuncuyu ve düşmanları engeller; oyuncu ve düşman mermilerini durdurur.
+  - Faz Atılması (SHIFT) sırasında oyuncu sütunların içinden geçebilir.
+  - Duvarlar da mermileri durdurur; oyuncu zemin alanının içinde kalır.
+  - Çarpışma depth.js içinde, game.js'e dokunmadan eklendi.
+
+ARAYÜZ
+  - HUD: cam paneller, köşe parantezleri, hafif perspektif, parlak bölmeli barlar
+  - Menü: 3B kabartmalı başlık, arkada canlı arena, kabartmalı düğmeler
+  - CRT tarama çizgileri kapatıldı (yumuşak görünümle çakışıyordu)
+
+GERİ ALMA
+  index.html'den depth.css satırını silmek eski arayüzü, depth.js satırını silmek v5 görünümünü getirir.
+
+KALİTE AYARI
+  Yavaş cihazda kare süresi uzarsa sis katmanları otomatik kapanır.
+
+DOĞRULAMA
+  Chromium'da 1280x720, 1920x1080 ve 390x800: tüm düşman türleri, boss, ECHO, siper çarpışması,
+  modal kaydırma testi, konsol hatası yok. Gerçek cihazda elle oynanış testi ayrıca gereklidir.
+
+
+EK GÜNCELLEME — BOYUTLAR VE OMEGA BOSS
+  - 6. dalga boss’undan itibaren NEXUS OMEGA: 8 kat can, artırılmış mermi hasarı ve dört saldırı deseni (nova, hücum, hedefli salvo, çapraz salvo).
+  - Omega boss yenilince iki boyutlu seçim ekranı: Bastion / Uzay İstasyonu ve Donmuş Bölge.
+  - Boyut seçimi arena renk atmosferini ve 7. dalgadan itibaren düşman türü ağırlıklarını değiştirir.
+  - F3 debug paneline +3 DALGA test düğmesi eklendi. Oyun ayar sabitleri değiştirilmedi.
+
+
+DÜZELTME — F3 TEST GÜCÜ VE 6. DALGA SINIRI
+  - F3 paneline açılıp kapanabilen güç modu eklendi: yüksek hasar, hız, anında yetenek yenilenmesi, dolu cephane ve hasar almazlık.
+  - Skip Dalga ve +3 DALGA artık 6. dalgayı aşamaz; boss karşılaşmasını atlamaz. 6. dalgada Skip Dalga normal düşmanları temizleyip boss’u başlatır.
+  - 6. dalga boss’u yenilip boyut seçilince seçilen yeni boyut 1. dalgadan başlar.
+
+
+BOYUT SEÇİMİ VE BOSS GÖRSELLERİ
+  - Dört seçenekli seçim kartları referans kolajlarından alınan arena görsellerini kullanır: Okyanus Koruyucusu, Virüs Kolonisi, Zaman Bozucusu ve Kül Devi. Kartların sırası her geçitte rastgele belirlenir; ziyaret edilen boyutlar aynı koşuda tekrar çıkmaz.
+  - Her boyut için ayrı arena renkleri ve zemin desenleri eklendi. 6. dalga boss’u boyut temasına uygun özel Canvas görünümü kullanır; 3. dalga boss’u korunmuştur.
+  - Dört boyut tamamlanınca yeni koşu ekranı açılır.
+
+DÜZELTME — BOSS SEÇİMİ VE F3 TEST ARAÇLARI
+  - Boss canı sıfırlanınca zaten pasif duruma geçtiği için boss yenilgi işleyicisinin erken çıkması düzeltildi; 6. seviye bossu sonrası boyut seçimi artık açılır.
+  - Boss yenilgi işleyicisine tek-seferlik koruma eklendi; aynı boss için ödül ve seçim akışı tekrarlanmaz.
+  - F3 paneline 6. seviye bossunu doğrudan başlatma ve bossu atlayıp boyut seçim ekranını açma düğmeleri eklendi.
+  - Güç modu ve mevcut +3 DALGA sınırı korundu.
+  - Güçlü bulanık parlamalar azaltıldı; boss siluetleri, kalın kenarlar ve tema işaretleri daha okunaklı hale getirildi. 3. seviye bossunun çizimi değişmedi.
